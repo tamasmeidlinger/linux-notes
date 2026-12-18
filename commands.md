@@ -315,3 +315,101 @@ awk '/error/' file.txt
 echo "Alice Engineering 95000" | awk '{ print $1, "works in", $2 }'
 ```
 `$0` refers to the entire line.
+
+# curl
+
+Send a `GET` request and print the response body to the terminal.
+
+```bash
+curl https://example.com
+```
+
+## Flags
+
+| Flag | Meaning |
+|-----|----------|
+| `-i` | Include response headers |
+| `-I` | Fetch headers only (HEAD request) |
+| `-v` | Verbose output; shows connection and request details |
+| `-s` | Silent mode; hides progress and error messages |
+| `-S` | Show errors when using silent mode |
+| `-G` | Use query parameters in the URL |
+| `-d` | Send data (normally request body; with `-G`, query parameters) |
+| `-o` | Save response to a specified filename |
+| `-L` | Follow HTTP redirects |
+| `-w` | Print custom information about the transfer |
+| `-H` | Add a request header |
+| `-f` | Fail on HTTP errors |
+| `-X` | Specify HTTP method |
+| `--json` | Send JSON body with appropriate headers |
+
+## `-f` explanation:
+
+By default, `curl` considers an HTTP response successful even if the server returns an error status. With `-f` the error response body is not normally printed and `curl` exits with a non-zero exit code.
+
+## Examples
+
+### Common usage
+
+```bash
+curl -fsSL https://example.com/install.sh
+```
+
+### Add query parameters
+
+```bash
+curl -G https://dummyjson.com/test \
+  -d "name=Tom" \
+  -d "age=25"
+```
+
+### Add a header
+
+```bash
+curl -H "Accept: application/json" https://dummyjson.com/test
+```
+
+### Get only the HTTP status code:
+
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" https://dummyjson.com/test
+```
+
+### POST - Create or submit data
+
+```bash
+curl -X POST https://api.example.com/users \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Tamas", "age": 25}'
+```
+
+Or, more conveniently:
+
+```bash
+curl https://api.example.com/users \
+  --json '{"name": "Tamas", "age": 25}'
+```
+
+### JSON data and query parameters
+
+```bash
+curl -X POST "https://api.example.com/users" \
+  -G \
+  -d "page=2" \
+  -d "limit=10" \
+  --json '{"name": "Tamas", "age": 25}'
+```
+
+**`-G` converts all `-d` data into query parameters, including your JSON body.**
+
+The above code works because of `--json`.
+
+Use `--url-query`:
+
+```bash
+curl -X POST "https://api.example.com/users" \
+  --url-query "page=2" \
+  --url-query "limit=10" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Tamas", "age": 25}'
+```
